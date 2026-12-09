@@ -1,82 +1,92 @@
-# Multi-Asset QLSTM + QA3C for the Indian Market (NIFTY 50 top-5)
+# Parameter-Shared Quantum Temporal Learning for Financial Trading Decision Support
 
-Adapts the two base papers
-* Chen et al., *Quantum-Enhanced Forecasting for DRL in Algorithmic Trading* (QLSTM -> QA3C, USD/TWD)
-* Liu et al., *Quantum-Enhanced RL with LSTM Forecasting Signals for Fintech Trading* (A3C vs QA3C, S&P 500 + macro)
+A hybrid quantum–classical trading system. A recurrent forecaster (classical LSTM or quantum LSTM) predicts next week's
+market move, and a reinforcement-learning agent (classical A3C or quantum A3C) uses that forecast together with market
+and macroeconomic indicators to decide whether to buy, hold or sell.
 
-to **5 NIFTY 50 stocks + cash**, with Indian macro inputs and a **continuous portfolio-allocation** agent.
-
-## What is new compared with the base papers
-| Base papers | This project |
-|---|---|
-| 1 asset, discrete buy/hold/sell | 5 stocks + cash, continuous long-only weights (softmax), no leverage |
-| US yields, US VIX, Fed funds, HY spread | India VIX, G-Sec 2Y/5Y/10Y (+slopes), T-bills, RBI repo, USD/INR, Brent, Nifty stress, optional AAA-5Y credit spread |
-| Plain RY angle encoding only | **5 selectable quantum encodings** (`angle_ry`, `dense_angle`, `iqp`, `amplitude`, `reuploading`) used in QLSTM *and* QA3C -> encoding ablation (requested by your guide) |
-| No transaction costs (paper 1) | Explicit cost per unit traded (default 0.10 %), turnover reported |
-| Accuracy / return only | Sharpe, Sortino, max drawdown, Calmar, turnover, vs equal-weight / buy-and-hold / NIFTY benchmarks |
-| QLSTM vs nothing | QLSTM vs classical LSTM vs zero / mean / Ridge / MLP baselines |
-
-## Quick start (Windows / Linux / macOS)
-```bash
-python -m venv .venv && .venv\Scripts\activate        # source .venv/bin/activate on Linux/Mac
-pip install -r requirements.txt
-# GPU torch (your GTX 1660 Ti) - install the CUDA build from pytorch.org if pip gave you CPU-only
-
-python -m src.download_data          # stocks + India VIX + USDINR + Brent + US10Y + repo (needs internet)
-# --- add Indian yields (see "Data" below), then:
-python -m src.build_features         # -> data/processed/features.csv
-
-python -m src.forecast_baselines     # zero / mean / ridge / mlp
-python -m src.train_forecast --model lstm
-python -m src.train_forecast --model qlstm --encoding angle_ry
-python -m src.train_rl --agent a3c  --signals none                                  --tag a3c_noforecast
-python -m src.train_rl --agent a3c  --signals outputs/forecast/lstm/signals.csv     --tag a3c_lstm
-python -m src.train_rl --agent qa3c --signals outputs/forecast/qlstm_angle_ry/signals.csv --tag qa3c_angle
-python -m src.compare                # one results table
-
-python run_all.py --stage all        # everything incl. all 5 encodings (hours)
-python run_all.py --stage all --quick --synthetic   # 5-minute code smoke test on FAKE data
-```
-
-## Data
-Auto-downloaded by `src/download_data.py` (Yahoo Finance): 5 stocks (OHLCV), `^INDIAVIX`, `^NSEI`, `INR=X`, `BZ=F`, `^TNX`.
-RBI repo-rate history is in `src/config.py` (**verify against rbi.org.in**).
-
-**Indian G-Sec yields / T-bill / credit spreads are not available from a free stable API.** Get daily series from RBI DBIE, FBIL,
-CCIL or an Investing.com export, then import each one:
-```bash
-python -m src.import_yields --tenor y2  --file India_2Y.csv
-python -m src.import_yields --tenor y5  --file India_5Y.csv
-python -m src.import_yields --tenor y10 --file India_10Y.csv
-python -m src.import_yields --tenor tb91 --file India_91D_TBill.csv
-python -m src.import_yields --tenor aaa_5y --file AAA_5Y_corporate.csv   # optional credit proxy -> credit spread = aaa_5y - y5
-```
-Without these, `build_features` falls back to the monthly FRED/OECD India 10Y series (delayed 45 days) - OK for a first run, weak for the paper.
-`data/templates/india_rates_template.csv` shows the layout (**its numbers are placeholders**).
-
-### Look-ahead protection
-All macro series are lagged by their publication delay (`MACRO_LAG_DAYS` in `config.py`), scalers are fit on the training
-period only, targets (`tgt_*`) are never inputs, and splits are strictly chronological 70/15/15.
+The study builds on Liu et al. (2025), *Quantum-Enhanced Reinforcement Learning with LSTM Forecasting Signals for
+Optimizing Fintech Trading Decisions*, and asks whether a small, parameter-efficient quantum agent can match a classical
+agent on market data it has never seen.
 
 ## Pipeline
 ```
-features.csv --> LSTM / QLSTM(encoding) --> signals.csv (pred return + P(up) per stock)
-                                              |
-state = [signals, stock ret5/vol20/RSI, macro, current weights]
-                                              v
-                      A3C / QA3C(encoding)  --> weights (5 stocks + cash) --> reward = log growth net of cost - drawdown penalty
+weekly market + macro data (S&P 500, VIX, interest rates, bond yields, credit spread)
+        |
+        v
+  LSTM / QLSTM forecaster  -->  next-week return forecast
+        |
+        v
+state = market indicators + forecast + current position
+        |
+        v
+  A3C / QA3C agent  -->  buy / hold / sell
 ```
-Model selection for the RL agent uses **validation Sharpe**; the test period is touched once at the end.
 
-## Honest caveats (put these in the paper)
-1. Quantum circuits run on a **classical simulator**; any gain is a statement about the model class, not quantum advantage.
-2. QLSTM signals on the training rows are **in-sample**; RL is trained on them (as in the base papers). Report test-period results only.
-3. **Survivorship bias:** today's top-5 NIFTY names were not necessarily top-5 in 2018. Treat results as "large, liquid, still-listed stocks".
-4. RL results are high-variance: run >= 5 seeds (`--seed`) and report mean +/- std before claiming that QA3C or an encoding beats A3C.
-5. One test window (~1.5 years) is a single market regime. Consider walk-forward windows or a second period (e.g. 2020 crash).
-6. Daily directional accuracy near 50 % is normal; the LSTM v1/v2 results you already had are consistent with that. Judge forecasts by IC and by portfolio impact.
-7. A3C workers are threads (Windows-safe). PennyLane is not thread-safe, so circuit calls are serialised with a lock: extra workers give little speed-up for QA3C. Use `--workers 2-4`.
+## Models
+**Forecasters**
+- LSTM: classical recurrent network
+- QLSTM: LSTM whose gates are variational quantum circuits
 
-## Speed knobs (QLSTM / QA3C are slow on a simulator)
-`--qubits 4` (QLSTM default) / `--qubits 6` (RL default), `--depth`, `--lookback`, `--hidden`, `--episodes`, `--ep-len`, `--workers`.
-Quantum simulation runs on CPU; classical LSTM/A3C can use the GPU only for the LSTM (`--device cuda`).
+**Trading agents (actor–critic)**
+- A3C: classical actor and critic networks
+- QA3C: actor and critic built on variational quantum circuits (RY/RZ rotations, CNOT ring entanglement)
+- Parameter-shared QA3C: one quantum circuit shared by the actor and the critic, roughly halving the parameter count
+
+**Quantum data encodings compared**
+- angle encoding
+- dense angle encoding
+- amplitude encoding (8 inputs on 3 qubits)
+- IQP encoding
+- data re-uploading
+
+## What the study covers
+1. **Replication** of the reference study's classical and quantum A3C agents on weekly S&P 500 data.
+2. **Encoding study**: how the choice of quantum encoding affects returns and parameter count.
+3. **Out-of-sample evaluation**: data extended to 2012–2025, with walk-forward testing on three separate market
+   periods (2020–21, 2022–23, 2023–25), always training on earlier years only.
+4. **Environment improvements**: stationary inputs (recent changes instead of raw levels) and a mark-to-market reward
+   paid every week.
+5. **Quantum vs classical comparison**: return, Sharpe ratio, drawdown and parameter count across multiple seeds.
+6. **Forecaster analysis**: whether LSTM and QLSTM forecasts capture large market moves.
+
+## Repository layout
+```
+src/
+  liu_data.py         weekly S&P 500 + macro dataset
+  liu_env.py          trading environment (buy / hold / sell, transaction cost, reward options)
+  train_liu.py        train and evaluate A3C / QA3C agents
+  train_forecast.py   train LSTM / QLSTM forecasters and export signals
+  agents.py           classical and quantum actor-critic networks
+  quantum_layers.py   variational quantum circuit with selectable encodings
+  qlstm.py            QLSTM and classical LSTM
+  a3c.py              asynchronous advantage actor-critic training loop
+  metrics.py          return, Sharpe, drawdown and other performance metrics
+  eval_liu_saved.py   evaluate saved agents on any date range
+  spike_analysis.py   forecaster analysis on large market moves
+data/                 raw and processed datasets
+outputs/              trained forecasters, agents and evaluation results
+run_*.ps1             experiment run scripts (one PowerShell window each)
+```
+
+The repository also contains groundwork for the next phase: a multi-asset NIFTY 50 portfolio agent with Indian macro
+inputs (`build_features.py`, `portfolio_env.py`, `train_rl.py`) and a USD/INR currency-trading experiment
+(`fx_features.py`, `fx_env.py`, `train_fx.py`).
+
+## Usage
+```bash
+pip install -r requirements.txt
+
+# forecaster (trained on 2012-2021, validated on 2022, tested from 2023)
+python -m src.train_forecast --features data/processed/liu_sp500_weekly_ext.csv --model lstm --target next \
+    --input-prefix x_ --select last --val-start 2022-01-01 --test-start 2023-01-01 --tag liu/lstm_to2022
+
+# quantum agent: amplitude encoding on 3 qubits, train 2012-2022, test 2023-2025
+python -m src.train_liu --features data/processed/liu_sp500_weekly_ext.csv --state stationary --reward mtm \
+    --episodes 1000 --agent qa3c --encoding amplitude --qubits 3 --backend torch \
+    --signals outputs/forecast/liu/lstm_to2022/signals.csv --protocol custom \
+    --train 2012-01-01:2022-12-31 --test 2023-01-01:2025-11-30 --seed 42 --tag my_run
+
+# classical agent: replace the agent flags with
+#   --agent a3c
+```
+Results are written to `outputs/rl/liu/<tag>/`.
