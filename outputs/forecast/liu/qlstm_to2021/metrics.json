@@ -1,0 +1,60 @@
+{
+  "tag": "liu/qlstm_to2021",
+  "target": "next",
+  "args": {
+    "features": "data/processed/liu_sp500_weekly_ext.csv",
+    "model": "qlstm",
+    "target": "next",
+    "horizon": 5,
+    "threshold": 0.012,
+    "label": "end",
+    "inputs": "all",
+    "input_prefix": [
+      "x_"
+    ],
+    "optim": "adamw",
+    "encoding": "angle_ry",
+    "backend": "torch",
+    "lookback": 10,
+    "hidden": 16,
+    "qubits": 4,
+    "depth": 2,
+    "epochs": 40,
+    "batch": 64,
+    "lr": 0.003,
+    "patience": 8,
+    "select": "last",
+    "cls_weight": 0.3,
+    "device": null,
+    "max_batches": 0,
+    "tag": "liu/qlstm_to2021",
+    "seed": 42,
+    "val_start": "2021-01-01",
+    "test_start": "2022-01-01",
+    "test_end": null
+  },
+  "quantum_params": 64,
+  "classical_params": 722,
+  "val": {
+    "rmse": 0.016797050558459453,
+    "mae": 0.013462866831612408,
+    "directional_acc": 0.5961538461538461,
+    "ic": 0.20342177578385406,
+    "zero_rmse": 0.017084183171391487,
+    "zero_mae": 0.014215490780770779,
+    "pred_std": 0.004011138857878507,
+    "actual_std": 0.01660597324371338,
+    "train_mean_rmse": 0.016686233737087334
+  },
+  "test": {
+    "rmse": 0.02619103605488642,
+    "mae": 0.01998172193931591,
+    "directional_acc": 0.5742574257425742,
+    "ic": 0.06284235065437058,
+    "zero_rmse": 0.02397082932293415,
+    "zero_mae": 0.01838369481265545,
+    "pred_std": 0.008203248949472068,
+    "actual_std": 0.023891715332865715,
+    "train_mean_rmse": 0.023895644715486435
+  }
+}

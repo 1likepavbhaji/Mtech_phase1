@@ -1,0 +1,68 @@
+{
+  "tag": "fx/qlstm_chen_exact",
+  "target": "paper",
+  "args": {
+    "features": "data/processed/fx_features.csv",
+    "model": "qlstm",
+    "target": "paper",
+    "horizon": 5,
+    "threshold": 0.012,
+    "inputs": "all",
+    "input_prefix": [
+      "px_"
+    ],
+    "optim": "rmsprop",
+    "encoding": "angle_ry",
+    "lookback": 4,
+    "hidden": 2,
+    "qubits": 4,
+    "depth": 2,
+    "epochs": 50,
+    "batch": 64,
+    "lr": 0.005,
+    "patience": 8,
+    "cls_weight": 0.3,
+    "device": null,
+    "max_batches": 0,
+    "tag": "fx/qlstm_chen_exact",
+    "seed": 42,
+    "val_start": null,
+    "test_start": null,
+    "test_end": null
+  },
+  "quantum_params": 64,
+  "classical_params": 158,
+  "train": {
+    "accuracy": 0.6845637583892618,
+    "majority_acc": 0.563758373260498,
+    "balanced_acc": 0.701098901098901,
+    "auc": 0.7965201465201465,
+    "ic": 0.16166458752256702,
+    "n_labelled": 149,
+    "frac_up": 0.563758373260498,
+    "frac_excluded": 0.8913202042304886,
+    "pred_up_rate": 0.3959731543624161
+  },
+  "val": {
+    "accuracy": 0.6,
+    "majority_acc": 0.699999988079071,
+    "balanced_acc": 0.5238095238095238,
+    "auc": 0.2857142857142857,
+    "ic": 0.08875678385831837,
+    "n_labelled": 10,
+    "frac_up": 0.30000001192092896,
+    "frac_excluded": 0.9656357388316151,
+    "pred_up_rate": 0.3
+  },
+  "test": {
+    "accuracy": 0.6153846153846154,
+    "majority_acc": 0.5769230723381042,
+    "balanced_acc": 0.6181818181818182,
+    "auc": 0.5575757575757575,
+    "ic": -0.011299021087649418,
+    "n_labelled": 26,
+    "frac_up": 0.5769230723381042,
+    "frac_excluded": 0.9121621621621622,
+    "pred_up_rate": 0.5
+  }
+}

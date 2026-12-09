@@ -1,0 +1,61 @@
+{
+  "tag": "lstm_paper_small",
+  "target": "paper",
+  "args": {
+    "features": "D:\\quant\\code\\india_qlstm_qa3c\\data\\processed\\features.csv",
+    "model": "lstm",
+    "target": "paper",
+    "horizon": 5,
+    "threshold": 0.012,
+    "inputs": "paper",
+    "encoding": "angle_ry",
+    "lookback": 4,
+    "hidden": 16,
+    "qubits": 4,
+    "depth": 2,
+    "epochs": 40,
+    "batch": 64,
+    "lr": 0.003,
+    "patience": 8,
+    "cls_weight": 0.3,
+    "device": null,
+    "max_batches": 0,
+    "tag": null,
+    "seed": 42
+  },
+  "quantum_params": 0,
+  "classical_params": 2274,
+  "train": {
+    "accuracy": 0.5532746823069403,
+    "majority_acc": 0.5708699822425842,
+    "balanced_acc": 0.5621294504945861,
+    "auc": 0.5866446157206603,
+    "ic": 0.17208851201228706,
+    "n_labelled": 5115,
+    "frac_up": 0.5708699822425842,
+    "frac_excluded": 0.30831643002028397,
+    "pred_up_rate": 0.4463343108504399
+  },
+  "val": {
+    "accuracy": 0.5315315315315315,
+    "majority_acc": 0.5415415167808533,
+    "balanced_acc": 0.5441867316710927,
+    "auc": 0.5561147478791499,
+    "ic": 0.09888735513698432,
+    "n_labelled": 999,
+    "frac_up": 0.5415415167808533,
+    "frac_excluded": 0.36571428571428577,
+    "pred_up_rate": 0.35135135135135137
+  },
+  "test": {
+    "accuracy": 0.5310344827586206,
+    "majority_acc": 0.5497536957263947,
+    "balanced_acc": 0.5219877179360486,
+    "auc": 0.5035861901288597,
+    "ic": 0.01605985129135648,
+    "n_labelled": 1015,
+    "frac_up": 0.45024630427360535,
+    "frac_excluded": 0.36363636363636365,
+    "pred_up_rate": 0.4068965517241379
+  }
+}

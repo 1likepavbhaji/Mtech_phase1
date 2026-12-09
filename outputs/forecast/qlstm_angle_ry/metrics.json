@@ -1,0 +1,45 @@
+{
+  "tag": "qlstm_angle_ry",
+  "args": {
+    "features": "D:\\quant\\code\\india_qlstm_qa3c\\data\\processed\\features.csv",
+    "model": "qlstm",
+    "encoding": "angle_ry",
+    "lookback": 10,
+    "hidden": 16,
+    "qubits": 4,
+    "depth": 2,
+    "epochs": 40,
+    "batch": 64,
+    "lr": 0.003,
+    "patience": 8,
+    "cls_weight": 0.3,
+    "device": null,
+    "max_batches": 0,
+    "tag": null,
+    "seed": 42
+  },
+  "quantum_params": 64,
+  "classical_params": 1818,
+  "val": {
+    "rmse": 0.013319598145263914,
+    "mae": 0.009551605818002766,
+    "directional_acc": 0.5078369905956113,
+    "ic": -0.003822959032721681,
+    "zero_rmse": 0.013292505405843258,
+    "zero_mae": 0.009535565972328186,
+    "pred_std": 0.0006168047843423346,
+    "actual_std": 0.013286872766911983,
+    "train_mean_rmse": 0.01329984499617349
+  },
+  "test": {
+    "rmse": 0.01507477538069652,
+    "mae": 0.010824393835394332,
+    "directional_acc": 0.4683385579937304,
+    "ic": -0.006740838675342016,
+    "zero_rmse": 0.01501910388469696,
+    "zero_mae": 0.010671538300812244,
+    "pred_std": 0.0007558388878553042,
+    "actual_std": 0.01501853484660387,
+    "train_mean_rmse": 0.015048658358978156
+  }
+}

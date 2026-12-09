@@ -1,0 +1,71 @@
+{
+  "tag": "fx/enc_amplitude",
+  "target": "paper",
+  "args": {
+    "features": "data/processed/fx_features.csv",
+    "model": "qlstm",
+    "target": "paper",
+    "horizon": 5,
+    "threshold": 0.005,
+    "label": "end",
+    "inputs": "all",
+    "input_prefix": [
+      "px_",
+      "m_"
+    ],
+    "optim": "adamw",
+    "encoding": "amplitude",
+    "lookback": 4,
+    "hidden": 16,
+    "qubits": 4,
+    "depth": 2,
+    "epochs": 50,
+    "batch": 64,
+    "lr": 0.005,
+    "patience": 8,
+    "select": "last",
+    "cls_weight": 0.3,
+    "device": null,
+    "max_batches": 0,
+    "tag": "fx/enc_amplitude",
+    "seed": 42,
+    "val_start": null,
+    "test_start": null,
+    "test_end": null
+  },
+  "quantum_params": 64,
+  "classical_params": 2210,
+  "train": {
+    "accuracy": 0.9380530973451328,
+    "majority_acc": 0.5734513401985168,
+    "balanced_acc": 0.9396099072793402,
+    "auc": 0.989972337482711,
+    "ic": 0.5561677759989223,
+    "n_labelled": 565,
+    "frac_up": 0.5734513401985168,
+    "frac_excluded": 0.5878920495988329,
+    "pred_up_rate": 0.5539823008849557
+  },
+  "val": {
+    "accuracy": 0.5490196078431373,
+    "majority_acc": 0.6470588445663452,
+    "balanced_acc": 0.5252525252525253,
+    "auc": 0.5185185185185185,
+    "ic": 0.05807064779877566,
+    "n_labelled": 51,
+    "frac_up": 0.6470588445663452,
+    "frac_excluded": 0.8247422680412371,
+    "pred_up_rate": 0.5882352941176471
+  },
+  "test": {
+    "accuracy": 0.5407407407407407,
+    "majority_acc": 0.6888889074325562,
+    "balanced_acc": 0.5556835637480799,
+    "auc": 0.5798771121351767,
+    "ic": 0.021616530537464956,
+    "n_labelled": 135,
+    "frac_up": 0.6888889074325562,
+    "frac_excluded": 0.5439189189189189,
+    "pred_up_rate": 0.48148148148148145
+  }
+}

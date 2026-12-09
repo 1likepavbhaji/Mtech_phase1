@@ -1,0 +1,69 @@
+{
+  "tag": "fx/lstm_macro",
+  "target": "paper",
+  "args": {
+    "features": "data/processed/fx_features.csv",
+    "model": "lstm",
+    "target": "paper",
+    "horizon": 5,
+    "threshold": 0.005,
+    "inputs": "all",
+    "input_prefix": [
+      "px_",
+      "m_"
+    ],
+    "optim": "adamw",
+    "encoding": "angle_ry",
+    "lookback": 4,
+    "hidden": 16,
+    "qubits": 4,
+    "depth": 2,
+    "epochs": 50,
+    "batch": 64,
+    "lr": 0.001,
+    "patience": 50,
+    "cls_weight": 0.3,
+    "device": null,
+    "max_batches": 0,
+    "tag": "fx/lstm_macro",
+    "seed": 42,
+    "val_start": null,
+    "test_start": null,
+    "test_end": null
+  },
+  "quantum_params": 0,
+  "classical_params": 1890,
+  "train": {
+    "accuracy": 0.6707964601769911,
+    "majority_acc": 0.5734513401985168,
+    "balanced_acc": 0.6683187336714308,
+    "auc": 0.721351365196455,
+    "ic": 0.2500804899127843,
+    "n_labelled": 565,
+    "frac_up": 0.5734513401985168,
+    "frac_excluded": 0.5878920495988329,
+    "pred_up_rate": 0.5415929203539823
+  },
+  "val": {
+    "accuracy": 0.6862745098039216,
+    "majority_acc": 0.6470588445663452,
+    "balanced_acc": 0.6439393939393939,
+    "auc": 0.7592592592592593,
+    "ic": 0.09148084509729312,
+    "n_labelled": 51,
+    "frac_up": 0.6470588445663452,
+    "frac_excluded": 0.8247422680412371,
+    "pred_up_rate": 0.6862745098039216
+  },
+  "test": {
+    "accuracy": 0.6,
+    "majority_acc": 0.6888889074325562,
+    "balanced_acc": 0.4942396313364055,
+    "auc": 0.554531490015361,
+    "ic": -0.08238234491014744,
+    "n_labelled": 135,
+    "frac_up": 0.6888889074325562,
+    "frac_excluded": 0.5439189189189189,
+    "pred_up_rate": 0.7777777777777778
+  }
+}
